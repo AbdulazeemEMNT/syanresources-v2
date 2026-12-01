@@ -1,0 +1,132 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1790791303576,
+      "tag": "0000_syan_core_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790791317316,
+      "tag": "0001_syan_function_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790791327168,
+      "tag": "0002_syan_admin_claim",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790791337243,
+      "tag": "0003_syan_role_grant_fn",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790791361730,
+      "tag": "0004_syan_cms_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791049563850,
+      "tag": "0005_cms_articles_and_contact_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791050064015,
+      "tag": "0006_works_cms_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791050235101,
+      "tag": "0007_works_read_policy_split",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1791053165769,
+      "tag": "0008_careers_cms_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791101700118,
+      "tag": "0009_contact_messages_v2",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791102632691,
+      "tag": "0010_cms_staff_permissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1791104239701,
+      "tag": "0011_tighten_legacy_cms_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791104743394,
+      "tag": "0012_staff_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1791151930160,
+      "tag": "0013_intelligence_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1791152492494,
+      "tag": "0014_intelligence_mentions",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1791153245929,
+      "tag": "0015_mentions_subject",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1791154353343,
+      "tag": "0016_intelligence_org_isolation",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795188999575,
+      "tag": "0017_secure_contact_and_work_cover_access",
+      "breakpoints": true
+    }
+  ]
+}
