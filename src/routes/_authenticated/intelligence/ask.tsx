@@ -3,8 +3,14 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, getToolName, isToolUIPart } from "ai";
 import { useMemo } from "react";
 import { toast } from "sonner";
+import { MessageSquarePlus, ShieldCheck, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
+import { Button } from "@/components/ui/button";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import {
   PromptInput,
@@ -15,7 +21,13 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
-import { Tool, ToolContent, ToolHeader, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
+import {
+  Tool,
+  ToolContent,
+  ToolHeader,
+  ToolInput,
+  ToolOutput,
+} from "@/components/ai-elements/tool";
 
 export const Route = createFileRoute("/_authenticated/intelligence/ask")({
   head: () => ({ meta: [{ title: "Ask SYAN — SYAN Intelligence" }] }),
@@ -52,7 +64,7 @@ function AskSyan() {
       }),
     [],
   );
-  const { messages, sendMessage, status, stop } = useChat({
+  const { messages, sendMessage, setMessages, status, stop } = useChat({
     transport,
     onError: (e) => toast.error(e.message || "Ask SYAN couldn't answer just now."),
   });
@@ -65,27 +77,51 @@ function AskSyan() {
   const onSubmit = (m: PromptInputMessage) => send(m.text ?? "");
 
   return (
-    <div className="flex h-[calc(100vh-10rem)] min-h-[520px] flex-col gap-4">
-      <div>
-        <h1 className="display-lg text-3xl">Ask SYAN</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Answers come only from your monitored coverage. If there isn't enough data, SYAN will say so.
-        </p>
+    <div className="flex h-[calc(100vh-9rem)] min-h-[580px] flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow flex items-center gap-2">
+            <Sparkles className="size-3.5" /> Intelligence assistant
+          </p>
+          <h1 className="display-lg mt-2 text-3xl">Ask SYAN</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Get grounded answers about your monitored news, reputation and competitors.
+          </p>
+        </div>
+        {messages.length > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => setMessages([])}
+            disabled={busy}
+          >
+            <MessageSquarePlus />
+            New conversation
+          </Button>
+        )}
       </div>
 
-      <div className="soft-card flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="soft-card relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-border px-5 py-3 text-xs text-muted-foreground">
+          <ShieldCheck className="size-4 text-primary" />
+          Answers are based on your workspace data. SYAN will say when coverage is insufficient.
+        </div>
         <Conversation className="min-h-0 flex-1">
           <ConversationContent>
             {messages.length === 0 ? (
-              <div className="mx-auto flex max-w-xl flex-col items-center py-12 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary font-serif text-xl font-bold text-primary-foreground">
-                  S
+              <div className="mx-auto flex max-w-2xl flex-col items-center py-12 text-center">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <Sparkles className="size-6" />
                 </div>
-                <h2 className="mt-4 font-serif text-2xl font-bold">What would you like to know?</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Ask about your coverage, sentiment, topics, competitors or reputation risks.
+                <h2 className="mt-5 font-serif text-2xl font-bold">
+                  Your intelligence, in context.
+                </h2>
+                <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+                  Ask a question or choose a starting point. SYAN checks your coverage before
+                  answering.
                 </p>
-                <Suggestions className="mt-6 justify-center">
+                <Suggestions className="mt-7 flex-wrap justify-center">
                   {SUGGESTIONS.map((s) => (
                     <Suggestion key={s} suggestion={s} onClick={send} />
                   ))}
@@ -144,7 +180,10 @@ function AskSyan() {
 
         <div className="border-t border-border p-3">
           <PromptInput onSubmit={onSubmit}>
-            <PromptInputTextarea placeholder="Ask about your coverage…" autoFocus />
+            <PromptInputTextarea
+              placeholder="Ask about your coverage, sentiment or competitors…"
+              autoFocus
+            />
             <PromptInputFooter className="justify-end">
               <PromptInputSubmit status={status} onStop={stop} />
             </PromptInputFooter>

@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { RefreshCoverage } from "@/components/intelligence/RefreshCoverage";
 
 export const Route = createFileRoute("/_authenticated/intelligence/mentions")({
-  head: () => ({ meta: [{ title: "Mentions — SYAN Intelligence" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Mentions — SYAN Intelligence" }, { name: "robots", content: "noindex" }],
+  }),
   component: Mentions,
 });
 
@@ -46,19 +48,27 @@ function Mentions() {
   const [sort, setSort] = useState<Sort>("recent");
   const [search, setSearch] = useState("");
 
-  const { data: mentions = [], isLoading, isError } = useQuery({
+  const {
+    data: mentions = [],
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["intelligence", "mentions", period, sentiment, topic, source, sort],
     queryFn: async () => {
       let q = supabase
         .from("intelligence_mentions")
-        .select("id, source_name, published_at, title, excerpt, author, sentiment, topic, reach, url, relevance")
+        .select(
+          "id, source_name, published_at, title, excerpt, author, sentiment, topic, reach, url, relevance",
+        )
         .is("subject", null);
-      if (period !== "all") q = q.gte("published_at", new Date(Date.now() - Number(period) * 864e5).toISOString());
+      if (period !== "all")
+        q = q.gte("published_at", new Date(Date.now() - Number(period) * 864e5).toISOString());
       if (sentiment !== "all") q = q.eq("sentiment", sentiment);
       if (topic !== "all") q = q.eq("topic", topic);
       if (source !== "all") q = q.eq("source_name", source);
       if (sort === "reach") q = q.order("reach", { ascending: false, nullsFirst: false });
-      else if (sort === "relevant") q = q.order("relevance", { ascending: false, nullsFirst: false });
+      else if (sort === "relevant")
+        q = q.order("relevance", { ascending: false, nullsFirst: false });
       q = q.order("published_at", { ascending: false, nullsFirst: false });
       const { data, error } = await q.limit(200);
       if (error) throw error;
@@ -67,10 +77,18 @@ function Mentions() {
   });
 
   // Filter choices come only from real mentions already received.
-  const { data: options } = useQuery({
+  const {
+    data: options,
+    isLoading: optionsLoading,
+    isError: optionsError,
+  } = useQuery({
     queryKey: ["intelligence", "mention-options"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("intelligence_mentions").select("topic, source_name").is("subject", null).limit(1000);
+      const { data, error } = await supabase
+        .from("intelligence_mentions")
+        .select("topic, source_name")
+        .is("subject", null)
+        .limit(1000);
       if (error) throw error;
       const rows = data ?? [];
       return {
@@ -95,56 +113,104 @@ function Mentions() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="eyebrow">Mentions</p>
-        <h1 className="display-lg mt-2 text-3xl">What's being said about you</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          News coverage of your names and keywords. Social media and broadcast are not connected yet.
-        </p>
-      </div>
-      {!noData && <RefreshCoverage />}
+        <div>
+          <p className="eyebrow">Mentions</p>
+          <h1 className="display-lg mt-2 text-3xl">What's being said about you</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            News coverage of your names and keywords. Social media and broadcast are not connected
+            yet.
+          </p>
+        </div>
+        {!noData && <RefreshCoverage />}
       </div>
 
       {noData ? (
         <div className="soft-card p-10 text-center">
           <h2 className="font-serif text-xl font-bold">No mentions yet.</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground">
-            News monitoring is connected. Check the news now to collect real coverage of your names and keywords from the last 7 days.
+            News monitoring is connected. Check the news now to collect real coverage of your names
+            and keywords from the last 7 days.
           </p>
-          <div className="mt-6 flex justify-center"><RefreshCoverage label="Check the news now" /></div>
+          <div className="mt-6 flex justify-center">
+            <RefreshCoverage label="Check the news now" />
+          </div>
         </div>
       ) : (
         <>
           <div className="soft-card flex flex-wrap items-center gap-3 p-4">
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search headlines, authors…" className="h-10 max-w-xs rounded-full" />
-            <select aria-label="Date" className={selectCls} value={period} onChange={(e) => setPeriod(e.target.value)}>
-              {PERIODS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search headlines, authors…"
+              className="h-10 max-w-xs rounded-full"
+            />
+            <select
+              aria-label="Date"
+              className={selectCls}
+              value={period}
+              onChange={(e) => setPeriod(e.target.value)}
+            >
+              {PERIODS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
             </select>
-            <select aria-label="Sentiment" className={selectCls} value={sentiment} onChange={(e) => setSentiment(e.target.value)}>
+            <select
+              aria-label="Sentiment"
+              className={selectCls}
+              value={sentiment}
+              onChange={(e) => setSentiment(e.target.value)}
+            >
               <option value="all">All sentiment</option>
               <option value="positive">Positive</option>
               <option value="neutral">Neutral</option>
               <option value="negative">Negative</option>
             </select>
-            <select aria-label="Topic" className={selectCls} value={topic} onChange={(e) => setTopic(e.target.value)}>
+            <select
+              aria-label="Topic"
+              className={selectCls}
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+            >
               <option value="all">All topics</option>
-              {options?.topics.map((t) => <option key={t} value={t}>{t}</option>)}
+              {options?.topics.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
             </select>
-            <select aria-label="Source" className={selectCls} value={source} onChange={(e) => setSource(e.target.value)}>
+            <select
+              aria-label="Source"
+              className={selectCls}
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+            >
               <option value="all">All sources</option>
-              {options?.sources.map((t) => <option key={t} value={t}>{t}</option>)}
+              {options?.sources.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
             </select>
-            <select aria-label="Sort by" className={`${selectCls} ml-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <select
+              aria-label="Sort by"
+              className={`${selectCls} ml-auto`}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as Sort)}
+            >
               <option value="recent">Most recent</option>
               <option value="reach">Highest reach</option>
               <option value="relevant">Most relevant</option>
             </select>
           </div>
 
-          {isLoading || !options ? (
+          {isLoading || optionsLoading ? (
             <p className="text-sm text-muted-foreground">Loading mentions…</p>
-          ) : isError ? (
-            <p className="text-sm text-destructive">We couldn't load mentions just now. Please refresh the page.</p>
+          ) : isError || optionsError || !options ? (
+            <p className="text-sm text-destructive">
+              We couldn't load mentions just now. Please refresh the page.
+            </p>
           ) : visible.length === 0 ? (
             <div className="soft-card p-8 text-center text-sm text-muted-foreground">
               No mentions match these filters. Try a longer date range or clear a filter.
@@ -157,17 +223,40 @@ function Mentions() {
                   <li key={m.id} className="soft-card p-6">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                       <span className="font-semibold text-foreground">{m.source_name}</span>
-                      {m.published_at && <span>{new Date(m.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>}
+                      {m.published_at && (
+                        <span>
+                          {new Date(m.published_at).toLocaleDateString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      )}
                       {m.author && <span>by {m.author}</span>}
                     </div>
-                    <h2 className="mt-2 font-serif text-lg font-bold">{m.title ?? "Untitled mention"}</h2>
-                    {m.excerpt && <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{m.excerpt}</p>}
+                    <h2 className="mt-2 font-serif text-lg font-bold">
+                      {m.title ?? "Untitled mention"}
+                    </h2>
+                    {m.excerpt && (
+                      <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{m.excerpt}</p>
+                    )}
                     <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                      {m.sentiment && <span className={`pill capitalize ${SENTIMENT_STYLE[m.sentiment] ?? ""}`}>{m.sentiment}</span>}
+                      {m.sentiment && (
+                        <span className={`pill capitalize ${SENTIMENT_STYLE[m.sentiment] ?? ""}`}>
+                          {m.sentiment}
+                        </span>
+                      )}
                       {m.topic && <span className="pill">{m.topic}</span>}
-                      {m.reach != null && <span className="pill">Reach {formatReach(m.reach)}</span>}
+                      {m.reach != null && (
+                        <span className="pill">Reach {formatReach(m.reach)}</span>
+                      )}
                       {href && (
-                        <a href={href} target="_blank" rel="noopener noreferrer" className="ml-auto font-semibold underline underline-offset-4">
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-auto font-semibold underline underline-offset-4"
+                        >
                           Read original
                         </a>
                       )}
@@ -177,7 +266,11 @@ function Mentions() {
               })}
             </ul>
           )}
-          {visible.length === 200 && <p className="text-xs text-muted-foreground">Showing the first 200 results. Narrow the filters to see more.</p>}
+          {visible.length === 200 && (
+            <p className="text-xs text-muted-foreground">
+              Showing the first 200 results. Narrow the filters to see more.
+            </p>
+          )}
         </>
       )}
     </div>

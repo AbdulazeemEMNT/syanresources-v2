@@ -30,7 +30,10 @@ function sentimentOf(rows: Row[]) {
   }
   const labelled = c.positive + c.neutral + c.negative;
   const pct = (n: number) => (labelled ? Math.round((n / labelled) * 100) : null);
-  return { counts: c, percent: { positive: pct(c.positive), neutral: pct(c.neutral), negative: pct(c.negative) } };
+  return {
+    counts: c,
+    percent: { positive: pct(c.positive), neutral: pct(c.neutral), negative: pct(c.negative) },
+  };
 }
 
 const brief = (r: Row) => ({
@@ -44,24 +47,30 @@ const brief = (r: Row) => ({
 
 /** Builds the fixed set of read-only tools. All queries run as the signed-in user (RLS applies). */
 export async function buildAskTools(db: Db) {
-  const { data: ws } = await db
+  const { data: ws, error: workspaceError } = await db
     .from("intelligence_workspaces")
     .select("id, organisation_name, website, keywords, competitors, priorities")
-    .order("created_at").limit(1)
+    .order("created_at")
+    .limit(1)
     .maybeSingle();
+  if (workspaceError)
+    throw new Error("Couldn't load your Intelligence workspace. Please try again.");
 
   let cache: Row[] | null = null;
   async function load(): Promise<Row[]> {
     if (!ws) return [];
     if (cache) return cache;
     const since = new Date(Date.now() - 90 * DAY).toISOString();
-    const { data } = await db
+    const { data, error } = await db
       .from("intelligence_mentions")
-      .select("id, subject, title, url, source_name, published_at, sentiment, topic, reach, relevance, created_at")
+      .select(
+        "id, subject, title, url, source_name, published_at, sentiment, topic, reach, relevance, created_at",
+      )
       .eq("workspace_id", ws.id)
       .gte("created_at", since)
       .order("published_at", { ascending: false, nullsFirst: false })
       .limit(3000);
+    if (error) throw new Error("Couldn't load your monitored coverage. Please try again.");
     cache = (data ?? []) as Row[];
     return cache;
   }
@@ -69,13 +78,20 @@ export async function buildAskTools(db: Db) {
     const cut = Date.now() - days * DAY;
     return (await load()).filter((r) => !r.subject && when(r) >= cut);
   };
-  const noWs = { error: "No Intelligence workspace is set up for this account, so there is no data to answer from." };
-  const days = z.number().int().describe("Look-back window in days (1–90). Use 7 for 'this week', 30 for 'this month'.");
+  const noWs = {
+    error:
+      "No Intelligence workspace is set up for this account, so there is no data to answer from.",
+  };
+  const days = z
+    .number()
+    .int()
+    .describe("Look-back window in days (1–90). Use 7 for 'this week', 30 for 'this month'.");
   const clampDays = (d: number) => Math.min(90, Math.max(1, d || 7));
 
   const tools = {
     getBrandSummary: tool({
-      description: "Organisation profile and headline coverage figures: what is monitored and mention totals for the period vs the previous equal period.",
+      description:
+        "Organisation profile and headline coverage figures: what is monitored and mention totals for the period vs the previous equal period.",
       inputSchema: z.object({ days }),
       execute: async ({ days: d }) => {
         if (!ws) return noWs;
@@ -100,7 +116,8 @@ export async function buildAskTools(db: Db) {
       },
     }),
     getRecentMentions: tool({
-      description: "List real monitored mentions of the organisation, optionally filtered by sentiment or topic.",
+      description:
+        "List real monitored mentions of the organisation, optionally filtered by sentiment or topic.",
       inputSchema: z.object({
         days,
         sentiment: z.enum(["any", "positive", "neutral", "negative"]),
@@ -111,14 +128,20 @@ export async function buildAskTools(db: Db) {
       execute: async ({ days: d, sentiment, topic, sort, limit }) => {
         if (!ws) return noWs;
         let rows = await own(clampDays(d));
-        if (sentiment !== "any") rows = rows.filter((r) => r.sentiment?.toLowerCase() === sentiment);
+        if (sentiment !== "any")
+          rows = rows.filter((r) => r.sentiment?.toLowerCase() === sentiment);
         if (topic) rows = rows.filter((r) => r.topic?.toLowerCase() === topic.toLowerCase());
-        if (sort === "relevant") rows = [...rows].sort((a, b) => (b.relevance ?? 0) - (a.relevance ?? 0));
-        return { total: rows.length, mentions: rows.slice(0, Math.min(15, Math.max(1, limit || 10))).map(brief) };
+        if (sort === "relevant")
+          rows = [...rows].sort((a, b) => (b.relevance ?? 0) - (a.relevance ?? 0));
+        return {
+          total: rows.length,
+          mentions: rows.slice(0, Math.min(15, Math.max(1, limit || 10))).map(brief),
+        };
       },
     }),
     getSentiment: tool({
-      description: "Sentiment breakdown for the period, week by week, plus the previous equal period for comparison.",
+      description:
+        "Sentiment breakdown for the period, week by week, plus the previous equal period for comparison.",
       inputSchema: z.object({ days }),
       execute: async ({ days: d }) => {
         if (!ws) return noWs;
@@ -129,14 +152,22 @@ export async function buildAskTools(db: Db) {
         const prev = all.filter((r) => when(r) < now - n * DAY && when(r) >= now - 2 * n * DAY);
         const weeks = [];
         for (let w = 0; w * 7 < n; w++) {
-          const rows = cur.filter((r) => when(r) < now - w * 7 * DAY && when(r) >= now - (w + 1) * 7 * DAY);
+          const rows = cur.filter(
+            (r) => when(r) < now - w * 7 * DAY && when(r) >= now - (w + 1) * 7 * DAY,
+          );
           weeks.push({ weeksAgo: w, mentions: rows.length, ...sentimentOf(rows) });
         }
-        return { periodDays: n, current: sentimentOf(cur), previous: sentimentOf(prev), weekly: weeks };
+        return {
+          periodDays: n,
+          current: sentimentOf(cur),
+          previous: sentimentOf(prev),
+          weekly: weeks,
+        };
       },
     }),
     getTopTopics: tool({
-      description: "Topics in coverage ranked by volume, with sentiment per topic and change vs the previous equal period.",
+      description:
+        "Topics in coverage ranked by volume, with sentiment per topic and change vs the previous equal period.",
       inputSchema: z.object({ days }),
       execute: async ({ days: d }) => {
         if (!ws) return noWs;
@@ -166,7 +197,8 @@ export async function buildAskTools(db: Db) {
       },
     }),
     getCompetitorComparison: tool({
-      description: "Compare coverage volume, share of conversation and sentiment between the organisation and its configured competitors.",
+      description:
+        "Compare coverage volume, share of conversation and sentiment between the organisation and its configured competitors.",
       inputSchema: z.object({ days }),
       execute: async ({ days: d }) => {
         if (!ws) return noWs;
@@ -197,7 +229,8 @@ export async function buildAskTools(db: Db) {
       },
     }),
     getReputationAlerts: tool({
-      description: "Reputation risk signals derived from real coverage: negative share, the most relevant negative mentions and topics where negative coverage is concentrated.",
+      description:
+        "Reputation risk signals derived from real coverage: negative share, the most relevant negative mentions and topics where negative coverage is concentrated.",
       inputSchema: z.object({ days }),
       execute: async ({ days: d }) => {
         if (!ws) return noWs;
@@ -209,15 +242,28 @@ export async function buildAskTools(db: Db) {
         for (const r of neg) if (r.topic) byTopic.set(r.topic, (byTopic.get(r.topic) ?? 0) + 1);
         return {
           mentions: rows.length,
-          riskLevel: rows.length < 5 ? "insufficient data" : negShare >= 0.35 ? "high" : negShare >= 0.15 ? "medium" : "low",
+          riskLevel:
+            rows.length < 5
+              ? "insufficient data"
+              : negShare >= 0.35
+                ? "high"
+                : negShare >= 0.15
+                  ? "medium"
+                  : "low",
           negativeSharePct: s.percent.negative,
-          negativeTopics: [...byTopic.entries()].sort((a, b) => b[1] - a[1]).map(([topic, count]) => ({ topic, count })),
-          topNegativeMentions: [...neg].sort((a, b) => (b.relevance ?? 0) - (a.relevance ?? 0)).slice(0, 5).map(brief),
+          negativeTopics: [...byTopic.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([topic, count]) => ({ topic, count })),
+          topNegativeMentions: [...neg]
+            .sort((a, b) => (b.relevance ?? 0) - (a.relevance ?? 0))
+            .slice(0, 5)
+            .map(brief),
         };
       },
     }),
     getMediaSources: tool({
-      description: "Which media outlets covered the organisation in the period, ranked by number of mentions, with sentiment per outlet.",
+      description:
+        "Which media outlets covered the organisation in the period, ranked by number of mentions, with sentiment per outlet.",
       inputSchema: z.object({ days }),
       execute: async ({ days: d }) => {
         if (!ws) return noWs;
@@ -228,7 +274,11 @@ export async function buildAskTools(db: Db) {
           sources: [...map.entries()]
             .sort((a, b) => b[1].length - a[1].length)
             .slice(0, 15)
-            .map(([source, rs]) => ({ source, mentions: rs.length, sentiment: sentimentOf(rs).counts })),
+            .map(([source, rs]) => ({
+              source,
+              mentions: rs.length,
+              sentiment: sentimentOf(rs).counts,
+            })),
         };
       },
     }),
@@ -236,7 +286,10 @@ export async function buildAskTools(db: Db) {
   return { tools, organisation: ws?.organisation_name ?? null };
 }
 
-export const ASK_SYSTEM = (org: string | null, today: string) => `You are Ask SYAN, the analyst inside SYAN Intelligence${org ? ` for ${org}` : ""}. Today is ${today}.
+export const ASK_SYSTEM = (
+  org: string | null,
+  today: string,
+) => `You are Ask SYAN, the analyst inside SYAN Intelligence${org ? ` for ${org}` : ""}. Today is ${today}.
 
 Rules:
 - Answer ONLY from the data returned by your tools. For any question about coverage, sentiment, topics, competitors, risks, sources or changes, call the relevant tools first (call several when helpful, e.g. two periods to compare).

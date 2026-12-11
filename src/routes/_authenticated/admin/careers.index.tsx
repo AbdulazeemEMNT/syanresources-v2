@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { draftJobDescription, type JobDraft } from "@/lib/job-draft.functions";
+import { Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/careers/")({
   component: () => (
@@ -42,7 +43,11 @@ const emptyForm = {
 };
 type Form = typeof emptyForm;
 
-const toList = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
+const toList = (v: string) =>
+  v
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
 const today = () => new Date().toISOString().slice(0, 10);
 
 function statusOf(c: CareerRow) {
@@ -93,6 +98,7 @@ function CareersAdmin() {
       return;
     }
     setAiError(null);
+    setDrafts([]);
     setDrafting(true);
     try {
       const d = await draftFn({
@@ -112,7 +118,11 @@ function CareersAdmin() {
     }
   }
 
-  const { data: roles = [], isLoading, error } = useQuery({
+  const {
+    data: roles = [],
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["cms_careers"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -194,7 +204,10 @@ function CareersAdmin() {
 
   async function update(id: string, patch: Partial<CareerRow>, msg: string) {
     const { error } = await supabase.from("cms_careers").update(patch).eq("id", id);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success(msg);
     refresh();
   }
@@ -202,7 +215,10 @@ function CareersAdmin() {
   async function remove(c: CareerRow) {
     if (!confirm(`Delete "${c.title}" permanently?`)) return;
     const { error } = await supabase.from("cms_careers").delete().eq("id", c.id);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     if (editingId === c.id) reset();
     toast.success("Position deleted");
     refresh();
@@ -244,38 +260,87 @@ function CareersAdmin() {
       </div>
 
       <form onSubmit={save} className="soft-card space-y-5 p-8" noValidate>
-        <h2 className="font-serif text-xl font-bold">{editingId ? "Edit position" : "Create a position"}</h2>
-        <div className="rounded-2xl border border-hairline bg-secondary/40 p-5">
-          <p className="eyebrow">Draft with AI</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Fill in the job title, department, employment type and location below, add any role
-            notes here, then let AI draft the description, responsibilities and requirements. Review
-            before publishing.
-          </p>
+        <h2 className="font-serif text-xl font-bold">
+          {editingId ? "Edit position" : "Create a position"}
+        </h2>
+        <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-secondary/40 p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Sparkles className="size-5" />
+            </div>
+            <div>
+              <p className="eyebrow">AI writing assistant</p>
+              <h3 className="mt-1 font-serif text-lg font-bold">
+                Start with three distinct drafts
+              </h3>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+                Use the role details below and your notes to create concise, detailed and editorial
+                versions. Review and edit the selected draft before publishing.
+              </p>
+            </div>
+          </div>
           <Textarea
             value={aiNotes}
             onChange={(e) => setAiNotes(e.target.value)}
-            placeholder="e.g. Leads national business desk relationships, 5+ years, banking clients…"
-            className="mt-3 rounded-2xl"
+            placeholder="Add role-specific context, experience, clients or priorities…"
+            className="mt-5 min-h-24 rounded-2xl bg-background/80"
           />
           {aiError && <p className="mt-2 text-xs text-destructive">{aiError}</p>}
-          <Button type="button" variant="outline" className="mt-3 rounded-full" onClick={draftWithAi} disabled={drafting}>
-            {drafting ? "Writing 3 drafts…" : drafts.length ? "Write 3 new drafts" : "Write 3 drafts with AI"}
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 rounded-full"
+            onClick={draftWithAi}
+            disabled={drafting}
+          >
+            <Sparkles className={drafting ? "animate-pulse" : ""} />
+            {drafting
+              ? "Writing your drafts…"
+              : drafts.length
+                ? "Generate another set"
+                : "Generate 3 drafts"}
           </Button>
           {drafts.length > 0 && (
             <div className="mt-5 grid gap-4 lg:grid-cols-3">
               {drafts.map((d, i) => (
-                <div key={i} className="soft-card flex flex-col p-5">
-                  <p className="eyebrow">{d.style}</p>
-                  <p className="mt-2 text-sm font-semibold">{d.short_description}</p>
-                  <p className="mt-2 line-clamp-6 whitespace-pre-line text-xs text-muted-foreground">{d.full_description}</p>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {d.responsibilities.length} responsibilities · {d.requirements.length} requirements
+                <article key={d.style} className="soft-card flex flex-col p-5">
+                  <p className="eyebrow">
+                    {String(i + 1).padStart(2, "0")} / {d.style} style
                   </p>
-                  <Button type="button" size="sm" className="mt-4 rounded-full" onClick={() => applyDraft(d)}>
-                    Use this draft
+                  <p className="mt-2 text-sm font-semibold">{d.short_description}</p>
+                  <details className="mt-4 text-xs text-muted-foreground">
+                    <summary className="cursor-pointer font-semibold text-foreground">
+                      Review full draft
+                    </summary>
+                    <div className="mt-3 space-y-3">
+                      <p className="whitespace-pre-line">{d.full_description}</p>
+                      <div>
+                        <p className="font-semibold text-foreground">Responsibilities</p>
+                        <ul className="mt-1 list-disc space-y-1 pl-4">
+                          {d.responsibilities.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-semibold text-foreground">Requirements</p>
+                        <ul className="mt-1 list-disc space-y-1 pl-4">
+                          {d.requirements.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </details>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="mt-4 rounded-full"
+                    onClick={() => applyDraft(d)}
+                  >
+                    Use this version
                   </Button>
-                </div>
+                </article>
               ))}
             </div>
           )}
@@ -298,7 +363,11 @@ function CareersAdmin() {
           {area("benefits", "Benefits (one per line)", "min-h-32")}
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.published} onChange={(e) => set("published", e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={form.published}
+            onChange={(e) => set("published", e.target.checked)}
+          />
           Published
         </label>
         <div className="flex gap-3">
@@ -328,7 +397,9 @@ function CareersAdmin() {
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : error ? (
-        <p className="text-sm text-destructive">Couldn't load positions: {(error as Error).message}</p>
+        <p className="text-sm text-destructive">
+          Couldn't load positions: {(error as Error).message}
+        </p>
       ) : visible.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {tab === "active" ? "No positions yet." : "No closed positions."}
@@ -348,31 +419,49 @@ function CareersAdmin() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-hairline px-3 py-1 text-xs">{statusOf(c)}</span>
+                <span className="rounded-full border border-hairline px-3 py-1 text-xs">
+                  {statusOf(c)}
+                </span>
                 {!c.archived && (
                   <Button
                     variant="outline"
                     size="sm"
                     className="rounded-full"
                     onClick={() =>
-                      update(c.id, { published: !c.published }, c.published ? "Unpublished" : "Published")
+                      update(
+                        c.id,
+                        { published: !c.published },
+                        c.published ? "Unpublished" : "Published",
+                      )
                     }
                   >
                     {c.published ? "Unpublish" : "Publish"}
                   </Button>
                 )}
-                <Button variant="outline" size="sm" className="rounded-full" onClick={() => startEdit(c)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => startEdit(c)}
+                >
                   Edit
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   className="rounded-full"
-                  onClick={() => update(c.id, { archived: !c.archived }, c.archived ? "Reopened" : "Closed")}
+                  onClick={() =>
+                    update(c.id, { archived: !c.archived }, c.archived ? "Reopened" : "Closed")
+                  }
                 >
                   {c.archived ? "Reopen" : "Close"}
                 </Button>
-                <Button variant="destructive" size="sm" className="rounded-full" onClick={() => remove(c)}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => remove(c)}
+                >
                   Delete
                 </Button>
               </div>
