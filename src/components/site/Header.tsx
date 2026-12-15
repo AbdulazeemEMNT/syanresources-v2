@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 import syanMark from "@/assets/syan-logo-mark-dark.png";
 import {
   Menu,
@@ -25,6 +25,11 @@ const socialIcon: Record<string, typeof Linkedin> = {
   Instagram: Instagram,
   Facebook: Facebook,
 };
+
+function closeMobileMenu(event: MouseEvent<HTMLAnchorElement>) {
+  const menu = event.currentTarget.closest("details");
+  if (menu) menu.open = false;
+}
 
 type DropdownItem = { to: string; label: string; description?: string };
 
@@ -111,7 +116,6 @@ function Dropdown({
 
 export function Header() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const close = () => setOpenMenu(null);
 
@@ -250,94 +254,89 @@ export function Header() {
             </Link>
           </div>
 
-          <button
-            type="button"
-            className="lg:hidden"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <details className="mobile-menu lg:hidden">
+            <summary aria-label="Toggle navigation menu" className="mobile-menu-toggle">
+              <Menu className="mobile-menu-open-icon h-5 w-5" />
+              <X className="mobile-menu-close-icon h-5 w-5" />
+            </summary>
+            <div className="border-t border-hairline bg-background px-5 pb-8 pt-4">
+              <nav className="flex flex-col gap-4" aria-label="Mobile">
+                <p className="eyebrow">About Us</p>
+                <div className="flex flex-col gap-2 pl-3">
+                  <Link to="/about" onClick={closeMobileMenu} className="text-sm font-medium">
+                    Who We Are
+                  </Link>
+                  <Link to="/work" onClick={closeMobileMenu} className="text-sm font-medium">
+                    Customer Stories
+                  </Link>
+                </div>
+
+                <div className="rule-gold my-2" />
+                <p className="eyebrow">How We Help Brands</p>
+                {serviceGroups.map((group) => (
+                  <div key={group.id} className="pl-3">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      {group.title}
+                    </p>
+                    <ul className="mt-2 space-y-2">
+                      {group.services.map((s) => (
+                        <li key={s.slug}>
+                          <Link
+                            to="/services/$slug"
+                            params={{ slug: s.slug }}
+                            onClick={closeMobileMenu}
+                            className="text-sm font-medium"
+                          >
+                            {s.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+
+                <div className="rule-gold my-2" />
+                <p className="eyebrow">Insights</p>
+                <div className="flex flex-col gap-2 pl-3">
+                  <Link to="/insights" onClick={closeMobileMenu} className="text-sm font-medium">
+                    Blog
+                  </Link>
+                  <Link to="/press" onClick={closeMobileMenu} className="text-sm font-medium">
+                    Press Coverage
+                  </Link>
+                </div>
+
+                <div className="rule-gold my-2" />
+                {[
+                  { to: "/work", label: "Works" },
+                  { to: "/careers", label: "Careers" },
+                  { to: "/team", label: "Team" },
+                  { to: "/intelligence", label: "SYAN Intelligence" },
+                  { to: "/search", label: "Search" },
+                  { to: "/contact", label: "Contact" },
+                  { to: "/auth", label: "Sign in" },
+                ].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={closeMobileMenu}
+                    className="font-serif text-lg font-bold"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <Link
+                  to="/contact"
+                  onClick={closeMobileMenu}
+                  className="mt-2 rounded-full bg-navy px-5 py-3 text-center text-xs font-semibold text-navy-foreground"
+                >
+                  Start a Conversation
+                </Link>
+              </nav>
+            </div>
+          </details>
         </div>
       </div>
-
-      {mobileOpen && (
-        <div className="border-t border-hairline bg-background px-5 pb-8 pt-4 lg:hidden">
-          <nav className="flex flex-col gap-4" aria-label="Mobile">
-            <p className="eyebrow">About Us</p>
-            <div className="flex flex-col gap-2 pl-3">
-              <Link to="/about" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
-                Who We Are
-              </Link>
-              <Link to="/work" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
-                Customer Stories
-              </Link>
-            </div>
-
-            <div className="rule-gold my-2" />
-            <p className="eyebrow">How We Help Brands</p>
-            {serviceGroups.map((group) => (
-              <div key={group.id} className="pl-3">
-                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  {group.title}
-                </p>
-                <ul className="mt-2 space-y-2">
-                  {group.services.map((s) => (
-                    <li key={s.slug}>
-                      <Link
-                        to="/services/$slug"
-                        params={{ slug: s.slug }}
-                        onClick={() => setMobileOpen(false)}
-                        className="text-sm font-medium"
-                      >
-                        {s.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-
-            <div className="rule-gold my-2" />
-            <p className="eyebrow">Insights</p>
-            <div className="flex flex-col gap-2 pl-3">
-              <Link to="/insights" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
-                Blog
-              </Link>
-              <Link to="/press" onClick={() => setMobileOpen(false)} className="text-sm font-medium">
-                Press Coverage
-              </Link>
-            </div>
-
-            <div className="rule-gold my-2" />
-            {[
-              { to: "/work", label: "Works" },
-              { to: "/careers", label: "Careers" },
-              { to: "/team", label: "Team" },
-              { to: "/intelligence", label: "SYAN Intelligence" },
-              { to: "/search", label: "Search" },
-              { to: "/contact", label: "Contact" },
-              { to: "/auth", label: "Sign in" },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                className="font-serif text-lg font-bold"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link
-              to="/contact"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2 rounded-full bg-navy px-5 py-3 text-center text-xs font-semibold text-navy-foreground"
-            >
-              Start a Conversation
-            </Link>
-          </nav>
-        </div>
-      )}
     </header>
   );
 }

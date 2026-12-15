@@ -269,6 +269,35 @@
   animation: syan-marquee 28s linear infinite;
 }
 
+.mobile-menu-toggle {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  list-style: none;
+}
+.mobile-menu-toggle::-webkit-details-marker { display: none; }
+.mobile-menu-toggle::marker { content: ""; }
+.mobile-menu-toggle:focus-visible {
+  border-radius: 0.5rem;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.mobile-menu-close-icon { display: none; }
+.mobile-menu[open] .mobile-menu-open-icon { display: none; }
+.mobile-menu[open] .mobile-menu-close-icon { display: block; }
+.mobile-menu[open] > div {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  box-shadow: var(--shadow-editorial);
+}
+
 @keyframes syan-marquee {
   from {
     transform: translateX(0);
