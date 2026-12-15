@@ -91,36 +91,17 @@ function Index() {
       {/* Hero */}
       <div className="bg-secondary/50">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          >
+          <div className="hero-copy">
             <Eyebrow>Elevate Your Brand With Us</Eyebrow>
-            <motion.h1
-              className="display-xl mt-6"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <h1 className="display-xl mt-6">
               We Make Your Brand Impossible to Ignore.
-            </motion.h1>
-            <motion.p
-              className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            >
+            </h1>
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground">
               Great businesses fail in the dark. We get your brand featured in top national
               newspapers, ranked on Google and AI search, and positioned directly in front of paying
               customers.
-            </motion.p>
-            <motion.div
-              className="mt-9 flex flex-wrap items-center gap-6"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            >
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-6">
               <Link
                 to="/contact"
                 className="inline-flex items-center gap-2 rounded-full bg-navy px-7 py-4 text-sm font-semibold text-navy-foreground transition-colors hover:bg-windsor"
@@ -133,8 +114,8 @@ function Index() {
               >
                 View All Services
               </Link>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
           <HeroCollage
             images={[
