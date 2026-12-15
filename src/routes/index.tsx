@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import { motion } from "motion/react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { Section, SectionHeading, GoldLink, Eyebrow } from "@/components/site/Primitives";
 import { HeroCollage } from "@/components/site/HeroCollage";
@@ -90,15 +91,36 @@ function Index() {
       {/* Hero */}
       <div className="bg-secondary/50">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
-          <div>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          >
             <Eyebrow>Elevate Your Brand With Us</Eyebrow>
-            <h1 className="display-xl mt-6">We Make Your Brand Impossible to Ignore.</h1>
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground">
+            <motion.h1
+              className="display-xl mt-6"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            >
+              We Make Your Brand Impossible to Ignore.
+            </motion.h1>
+            <motion.p
+              className="mt-7 max-w-xl text-base leading-relaxed text-muted-foreground"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
               Great businesses fail in the dark. We get your brand featured in top national
               newspapers, ranked on Google and AI search, and positioned directly in front of paying
               customers.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-6">
+            </motion.p>
+            <motion.div
+              className="mt-9 flex flex-wrap items-center gap-6"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            >
               <Link
                 to="/contact"
                 className="inline-flex items-center gap-2 rounded-full bg-navy px-7 py-4 text-sm font-semibold text-navy-foreground transition-colors hover:bg-windsor"
@@ -111,8 +133,8 @@ function Index() {
               >
                 View All Services
               </Link>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           <HeroCollage
             images={[
@@ -200,9 +222,12 @@ function Index() {
                       <span className="num text-muted-foreground">{c.value}%</span>
                     </div>
                     <div className="mt-2 h-1.5 w-full rounded-full bg-hairline">
-                      <div
+                      <motion.div
                         className="h-1.5 rounded-full bg-navy"
-                        style={{ width: `${c.value}%` }}
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${c.value}%` }}
+                        viewport={{ once: true, amount: 0.8 }}
+                        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                       />
                     </div>
                   </div>
@@ -294,11 +319,18 @@ function Index() {
             { k: "Influence", v: "Press, search, AI discovery and performance campaigns." },
             { k: "Measure", v: "Share of voice, reach, sentiment and AI visibility." },
           ].map((s, i) => (
-            <div key={s.k} className="soft-card p-7">
+            <motion.div
+              key={s.k}
+              className="soft-card p-7"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.45 }}
+              transition={{ duration: 0.55, delay: i * 0.09, ease: [0.22, 1, 0.36, 1] }}
+            >
               <span className="num text-xs font-bold text-accent">0{i + 1}</span>
               <p className="mt-3 font-serif text-lg font-bold">{s.k}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.v}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </Section>

@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 
 type Img = { src: string; alt: string };
 
 /** Three fixed slots; every few seconds images rotate between slots with staggered cross-fades. */
 export function HeroCollage({ images }: { images: [Img, Img, Img] }) {
   const [shift, setShift] = useState(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
+    if (reduceMotion) return;
     const id = window.setInterval(() => setShift((s) => (s + 1) % 3), 7000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [reduceMotion]);
 
   const slot = (slotIndex: number, delay: number, cls: string) => (
-    <div className={`hero-tile ${cls}`} style={{ animationDelay: `${delay}ms` }}>
+    <motion.div
+      className={`hero-tile ${cls}`}
+      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.9, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
+    >
       {images.map((img, i) => (
         <div
           key={`${img.src}-${i}`}
@@ -31,7 +37,7 @@ export function HeroCollage({ images }: { images: [Img, Img, Img] }) {
           />
         </div>
       ))}
-    </div>
+    </motion.div>
   );
 
   return (
