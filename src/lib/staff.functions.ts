@@ -11,7 +11,7 @@ type Ctx = { supabase: any; userId: string };
 async function assertManager(context: Ctx) {
   const { data, error } = await context.supabase.rpc("has_permission", {
     _user_id: context.userId,
-    _permission: "settings.manage",
+    _perm: "settings.manage",
   });
   if (error || !data) throw new Error("You don't have permission to manage staff.");
 }

@@ -127,6 +127,13 @@
       "when": 1795188999575,
       "tag": "0017_secure_contact_and_work_cover_access",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797428096247,
+      "tag": "0018_align_owner_permission_rpc",
+      "breakpoints": true
     }
   ]
 }

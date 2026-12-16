@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { slugify, useMyRoles } from "@/lib/admin-data";
+import { slugify } from "@/lib/admin-data";
 import { parseMetrics, SLUG_PATTERN, WORK_COVER_BUCKET, type WorkMetric } from "@/lib/works";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,8 +101,6 @@ function CoverPreview({ path }: { path: string | null }) {
 
 function WorksAdmin() {
   const qc = useQueryClient();
-  const { data: roles = [], isLoading: rolesLoading } = useMyRoles();
-  const isAdmin = roles.includes("admin");
   const [form, setForm] = useState<Form>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -238,16 +236,6 @@ function WorksAdmin() {
     if (editingId === w.id) setOpen(false);
     toast.success("Work deleted");
     refresh();
-  }
-
-  if (rolesLoading) return <p className="text-sm text-muted-foreground">Checking access…</p>;
-  if (!isAdmin) {
-    return (
-      <div className="soft-card p-8">
-        <h1 className="display-lg text-3xl">Works</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Only admins can manage works.</p>
-      </div>
-    );
   }
 
   const visible = works.filter((w) => w.archived === showArchived);

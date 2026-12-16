@@ -27,13 +27,13 @@ CREATE TRIGGER staff_members_updated_at BEFORE UPDATE ON public.staff_members
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 -- Owners (admin role) hold every permission; other staff need an active membership + grant.
-CREATE OR REPLACE FUNCTION public.has_permission(_user_id uuid, _permission text)
+CREATE OR REPLACE FUNCTION public.has_permission(_user_id uuid, _perm text)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT public.has_role(_user_id, 'admin')
     OR EXISTS (
       SELECT 1 FROM public.staff_permissions p
       JOIN public.staff_members m ON m.user_id = p.user_id
-      WHERE p.user_id = _user_id AND m.status = 'active' AND p.permission = _permission
+      WHERE p.user_id = _user_id AND m.status = 'active' AND p.permission = _perm
     )
 $$;
 

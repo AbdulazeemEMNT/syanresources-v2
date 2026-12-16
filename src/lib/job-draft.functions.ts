@@ -20,7 +20,7 @@ export const draftJobDescription = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<JobDraft[]> => {
     const { data: allowed } = await context.supabase.rpc("has_permission", {
       _user_id: context.userId,
-      _permission: "careers.manage",
+      _perm: "careers.manage",
     });
     if (!allowed) throw new Error("You don't have permission to draft job descriptions.");
 
